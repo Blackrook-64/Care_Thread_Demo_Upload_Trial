@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+
+<section class="card error-card">
+  <h1>Remove Doctor Access?</h1>
+  <p>
+    You are about to remove <strong><%= doctor.name %></strong><% if (doctor.speciality) { %> (<%= doctor.speciality %>)<% } %><% if (doctor.hospital) { %>, <%= doctor.hospital %><% } %> from your active care team.
+  </p>
+
+  <dl class="detail-grid" style="margin-bottom: 16px;">
+    <div class="detail-item">
+      <dt>Call Hours</dt>
+      <dd><%= doctor.call_hours || '—' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Contact</dt>
+      <dd><%= doctor.contact || '—' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Active Since</dt>
+      <dd><%= grantedAt %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Saved Records</dt>
+      <dd><%= recordCount %> (kept in history)</dd>
+    </div>
+  </dl>
+
+  <div class="alert alert-warning" role="note">
+    This sets the doctor's access status to <strong>past</strong>. They will immediately lose access to your record and chat, but <strong>no records will be deleted</strong>. You can add them again later.
+  </div>
+
+  <div class="actions">
+    <form method="POST" action="/patient/doctors/<%= doctor.id %>/remove" class="inline-form">
+      <button type="submit" class="btn btn-danger">Confirm remove access</button>
+    </form>
+    <a class="btn btn-secondary" href="/patient/doctors">Cancel</a>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

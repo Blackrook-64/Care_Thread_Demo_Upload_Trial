@@ -1,0 +1,90 @@
+<%- include('../partials/header') %>
+
+<div class="safety-banner" role="alert">
+  <div class="safety-banner-row">
+    <strong>ALLERGIES:</strong>
+    <span><%= patient.allergies || 'None listed — verify with patient' %></span>
+  </div>
+  <div class="safety-banner-row">
+    <strong>PRECAUTIONS:</strong>
+    <span><%= patient.precautions || 'None listed' %></span>
+  </div>
+</div>
+
+<section class="page-intro">
+  <h1>Add Record — <%= patient.name %></h1>
+  <p class="muted">Records are permanent and cannot be edited or deleted later. Corrections should be added as new records.</p>
+</section>
+
+<% if (error) { %>
+  <div class="alert alert-danger" role="alert"><%= error %></div>
+<% } %>
+
+<section class="card">
+  <form method="POST" action="/doctor/patients/<%= patient.id %>/records">
+    <h2>Record Details</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" value="<%= form.date %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="type">Type</label>
+        <select id="type" name="type" required>
+          <% recordTypes.forEach((t) => { %>
+            <option value="<%= t %>" <%= form.type === t ? 'selected' : '' %>><%= t.charAt(0).toUpperCase() + t.slice(1) %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject" type="text" required placeholder="e.g. Blood pressure & diabetes review" value="<%= form.subject %>">
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="diagnosis">Diagnosis</label>
+        <textarea id="diagnosis" name="diagnosis" placeholder="Primary or working diagnosis"><%= form.diagnosis %></textarea>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="observation">Observation</label>
+        <textarea id="observation" name="observation" placeholder="Exam findings, vitals, or lab results"><%= form.observation %></textarea>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="medicines">Medicines</label>
+        <textarea id="medicines" name="medicines" placeholder="List medicines, doses, and duration"><%= form.medicines %></textarea>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="caution">Caution (for other doctors &amp; patient)</label>
+        <textarea id="caution" name="caution" placeholder="Interactions, warnings, or allergy precautions"><%= form.caution %></textarea>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2>Optional Follow-up Reminder</h2>
+      <p class="muted small">Fill in both fields to create a follow-up reminder visible to the patient.</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="followup_title">Follow-up Title</label>
+          <input id="followup_title" name="followup_title" type="text" placeholder="e.g. Repeat lipid panel" value="<%= form.followup_title %>">
+        </div>
+
+        <div class="form-group">
+          <label for="followup_due_date">Follow-up Due Date</label>
+          <input id="followup_due_date" name="followup_due_date" type="date" value="<%= form.followup_due_date %>">
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Save permanent record</button>
+      <a class="btn btn-secondary" href="/doctor/patients/<%= patient.id %>">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

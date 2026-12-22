@@ -1,0 +1,52 @@
+<%- include('../partials/header') %>
+
+<section class="page-intro">
+  <h1>Follow-up Reminders</h1>
+  <p class="muted">Today is <%= today %>. Overdue items are highlighted below.</p>
+</section>
+
+<section class="card">
+  <h2>Your Follow-ups (<%= followups.length %>)</h2>
+
+  <% if (followups.length === 0) { %>
+    <p class="empty-state">No follow-up reminders scheduled.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Due Date</th>
+            <th>Reminder</th>
+            <th>Doctor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% followups.forEach((item) => { %>
+            <tr class="<%= item.is_overdue ? 'row-overdue' : '' %>">
+              <td style="white-space: nowrap;"><strong><%= item.due_date %></strong></td>
+              <td><%= item.title %></td>
+              <td>
+                <%= item.doctor_name %>
+                <% if (item.doctor_speciality) { %>
+                  <div class="muted small"><%= item.doctor_speciality %></div>
+                <% } %>
+              </td>
+              <td>
+                <% if (item.done === 1) { %>
+                  <span class="badge badge-done">Done</span>
+                <% } else if (item.is_overdue) { %>
+                  <span class="badge badge-overdue">Overdue</span>
+                <% } else { %>
+                  <span class="badge badge-upcoming">Upcoming</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

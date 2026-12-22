@@ -1,0 +1,65 @@
+<%- include('../partials/header') %>
+
+<section class="page-intro">
+  <h1>Doctor Dashboard</h1>
+  <p>Welcome, <strong><%= currentUser.name %></strong>. You only see patients who have granted you active access.</p>
+</section>
+
+<section class="card">
+  <h2>Active Patients (<%= patients.length %>)</h2>
+
+  <% if (patients.length === 0) { %>
+    <p class="empty-state">No patients currently grant you active access.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Conditions</th>
+            <th>Allergies</th>
+            <th>Records</th>
+            <th>Overdue</th>
+            <th>Access Granted</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% patients.forEach((p) => { %>
+            <tr>
+              <td>
+                <strong><%= p.name %></strong>
+                <div class="muted small">@<%= p.username %><% if (p.age !== null) { %> · Age <%= p.age %><% } %></div>
+              </td>
+              <td><%= p.conditions || '—' %></td>
+              <td>
+                <% if (p.allergies && p.allergies.toLowerCase() !== 'none known') { %>
+                  <span class="badge badge-severe"><%= p.allergies %></span>
+                <% } else { %>
+                  <%= p.allergies || 'None listed' %>
+                <% } %>
+              </td>
+              <td><%= p.record_count %></td>
+              <td>
+                <% if (p.overdue_count > 0) { %>
+                  <span class="badge badge-overdue"><%= p.overdue_count %> overdue</span>
+                <% } else { %>
+                  <span class="muted small">0</span>
+                <% } %>
+              </td>
+              <td class="small" style="white-space: nowrap;"><%= p.granted_at %></td>
+              <td>
+                <div class="actions" style="margin-top: 0;">
+                  <a class="btn btn-primary btn-sm" href="/doctor/patients/<%= p.id %>">Open record</a>
+                  <a class="btn btn-secondary btn-sm" href="/doctor/patients/<%= p.id %>/chat">Chat</a>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

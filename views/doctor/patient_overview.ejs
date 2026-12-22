@@ -1,0 +1,251 @@
+<%- include('../partials/header') %>
+
+<!-- 1. ALWAYS-VISIBLE SAFETY BANNER: ALLERGIES & PRECAUTIONS -->
+<div class="safety-banner" role="alert">
+  <div class="safety-banner-row">
+    <strong>ALLERGIES:</strong>
+    <span><%= patient.allergies || 'None listed — verify with patient' %></span>
+  </div>
+  <div class="safety-banner-row">
+    <strong>PRECAUTIONS:</strong>
+    <span><%= patient.precautions || 'None listed' %></span>
+  </div>
+</div>
+
+<section class="page-intro">
+  <div class="section-heading">
+    <div>
+      <h1><%= patient.name %></h1>
+      <p class="muted" style="margin-bottom: 0;">@<%= patient.username %><% if (age !== null) { %> · Age <%= age %><% } %><% if (patient.blood_group) { %> · Blood group <%= patient.blood_group %><% } %></p>
+    </div>
+    <div class="actions" style="margin-top: 0;">
+      <a class="btn btn-primary" href="/doctor/patients/<%= patient.id %>/records/new">+ Add record</a>
+      <a class="btn btn-secondary" href="/doctor/patients/<%= patient.id %>/chat">Discussion chat</a>
+      <a class="btn btn-secondary" href="/doctor">All patients</a>
+    </div>
+  </div>
+</section>
+
+<% if (saved) { %>
+  <div class="alert alert-success" role="status">
+    New record added<%= savedFollowup ? ' with follow-up reminder' : '' %>. It is now visible to the patient and all active doctors.
+  </div>
+<% } %>
+
+<!-- 2. MEDICAL PROFILE -->
+<section class="card">
+  <h2>Medical Profile</h2>
+  <dl class="detail-grid">
+    <div class="detail-item">
+      <dt>Date of Birth</dt>
+      <dd><%= patient.dob || 'Not set' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Age</dt>
+      <dd><%= age !== null ? age + ' years' : '—' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Blood Group</dt>
+      <dd><%= patient.blood_group || 'Not set' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Allergies</dt>
+      <dd><%= patient.allergies || 'None listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Conditions</dt>
+      <dd><%= patient.conditions || 'None listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Deficiencies</dt>
+      <dd><%= patient.deficiencies || 'None listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Precautions</dt>
+      <dd><%= patient.precautions || 'None listed' %></dd>
+    </div>
+  </dl>
+</section>
+
+<!-- 3. MY CURRENT TREATMENT -->
+<section class="section-block">
+  <div class="section-heading">
+    <h2>My Current Treatment (<%= myRecords.length %>)</h2>
+    <a class="btn btn-primary btn-sm" href="/doctor/patients/<%= patient.id %>/records/new">+ Add record</a>
+  </div>
+  <p class="muted small">Records written by you. Records are permanent — add a new record for updates or corrections.</p>
+
+  <% if (myRecords.length === 0) { %>
+    <p class="empty-state">You have not added any records for this patient yet.</p>
+  <% } else { %>
+    <div class="record-list">
+      <% myRecords.forEach((rec) => { %>
+        <article class="record-card">
+          <div class="record-header">
+            <div>
+              <h3><%= rec.subject %></h3>
+              <div class="record-meta">
+                <strong><%= rec.date %></strong>
+                <span>·</span>
+                <span><%= rec.doctor_name %><% if (rec.doctor_speciality) { %> (<%= rec.doctor_speciality %>)<% } %></span>
+              </div>
+            </div>
+            <div class="record-meta">
+              <span class="badge badge-type"><%= rec.type %></span>
+              <span class="badge badge-active">mine</span>
+            </div>
+          </div>
+
+          <div class="record-fields">
+            <% if (rec.diagnosis) { %>
+              <div><span class="record-field-label">Diagnosis:</span> <span class="pre-wrap"><%= rec.diagnosis %></span></div>
+            <% } %>
+            <% if (rec.observation) { %>
+              <div><span class="record-field-label">Observation:</span> <span class="pre-wrap"><%= rec.observation %></span></div>
+            <% } %>
+            <% if (rec.medicines) { %>
+              <div><span class="record-field-label">Medicines:</span> <span class="pre-wrap"><%= rec.medicines %></span></div>
+            <% } %>
+          </div>
+
+          <% if (rec.caution) { %>
+            <div class="record-caution"><strong>Caution:</strong> <%= rec.caution %></div>
+          <% } %>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<!-- 4. OTHER DOCTORS' ONGOING TREATMENTS -->
+<section class="section-block">
+  <div class="section-heading">
+    <h2>Other Doctors' Ongoing Treatments (<%= otherOngoingRecords.length %>)</h2>
+  </div>
+  <p class="muted small">Active care from other doctors currently on this patient's team, including medicines and cautions.</p>
+
+  <% if (otherOngoingRecords.length === 0) { %>
+    <p class="empty-state">No ongoing treatment records from other active doctors.</p>
+  <% } else { %>
+    <div class="record-list">
+      <% otherOngoingRecords.forEach((rec) => { %>
+        <article class="record-card">
+          <div class="record-header">
+            <div>
+              <h3><%= rec.subject %></h3>
+              <div class="record-meta">
+                <strong><%= rec.date %></strong>
+                <span>·</span>
+                <span><%= rec.doctor_name %><% if (rec.doctor_speciality) { %> (<%= rec.doctor_speciality %>)<% } %></span>
+              </div>
+            </div>
+            <div class="record-meta">
+              <span class="badge badge-type"><%= rec.type %></span>
+              <span class="badge badge-active">active</span>
+            </div>
+          </div>
+
+          <div class="record-fields">
+            <% if (rec.diagnosis) { %>
+              <div><span class="record-field-label">Diagnosis:</span> <span class="pre-wrap"><%= rec.diagnosis %></span></div>
+            <% } %>
+            <% if (rec.observation) { %>
+              <div><span class="record-field-label">Observation:</span> <span class="pre-wrap"><%= rec.observation %></span></div>
+            <% } %>
+            <div>
+              <span class="record-field-label">Medicines:</span>
+              <span class="pre-wrap"><%= rec.medicines || 'None listed' %></span>
+            </div>
+          </div>
+
+          <% if (rec.caution) { %>
+            <div class="record-caution"><strong>Caution:</strong> <%= rec.caution %></div>
+          <% } %>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<!-- 5. PAST RECORDS -->
+<section class="section-block">
+  <div class="section-heading">
+    <h2>Past Records (<%= pastRecords.length %>)</h2>
+  </div>
+  <p class="muted small">Historical records from doctors whose access has ended.</p>
+
+  <% if (pastRecords.length === 0) { %>
+    <p class="empty-state">No past records from inactive doctors.</p>
+  <% } else { %>
+    <div class="record-list">
+      <% pastRecords.forEach((rec) => { %>
+        <article class="record-card record-card-past">
+          <div class="record-header">
+            <div>
+              <h3><%= rec.subject %></h3>
+              <div class="record-meta">
+                <strong><%= rec.date %></strong>
+                <span>·</span>
+                <span><%= rec.doctor_name %><% if (rec.doctor_speciality) { %> (<%= rec.doctor_speciality %>)<% } %></span>
+              </div>
+            </div>
+            <div class="record-meta">
+              <span class="badge badge-type"><%= rec.type %></span>
+              <span class="badge badge-past">past</span>
+            </div>
+          </div>
+
+          <div class="record-fields">
+            <% if (rec.diagnosis) { %>
+              <div><span class="record-field-label">Diagnosis:</span> <span class="pre-wrap"><%= rec.diagnosis %></span></div>
+            <% } %>
+            <% if (rec.observation) { %>
+              <div><span class="record-field-label">Observation:</span> <span class="pre-wrap"><%= rec.observation %></span></div>
+            <% } %>
+            <% if (rec.medicines) { %>
+              <div><span class="record-field-label">Medicines:</span> <span class="pre-wrap"><%= rec.medicines %></span></div>
+            <% } %>
+          </div>
+
+          <% if (rec.caution) { %>
+            <div class="record-caution"><strong>Caution:</strong> <%= rec.caution %></div>
+          <% } %>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<!-- 6. RECENT SYMPTOMS -->
+<section class="card section-block">
+  <h2>Recent Symptoms (<%= recentSymptoms.length %>)</h2>
+  <% if (recentSymptoms.length === 0) { %>
+    <p class="empty-state">No symptoms logged by the patient yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Severity</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentSymptoms.forEach((symptom) => { %>
+            <tr>
+              <td style="white-space: nowrap;"><%= symptom.date %></td>
+              <td>
+                <% const sevClass = (symptom.severity || 'mild').toLowerCase(); %>
+                <span class="badge badge-<%= sevClass %>"><%= symptom.severity || 'Mild' %></span>
+              </td>
+              <td class="pre-wrap"><%= symptom.description %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | CareRecord Demo</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="<%= currentUser ? (currentUser.role === 'patient' ? '/patient' : '/doctor') : '/login' %>">
+        CareRecord Demo
+      </a>
+
+      <% if (currentUser) { %>
+        <div class="user-bar">
+          <span class="user-meta">
+            <strong><%= currentUser.name %></strong>
+            <span class="badge badge-<%= currentUser.role %>"><%= currentUser.role %></span>
+          </span>
+          <form method="POST" action="/logout" class="inline-form">
+            <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (currentUser && currentUser.role === 'patient') { %>
+      <% const nav = typeof activeNav !== 'undefined' ? activeNav : ''; %>
+      <nav class="site-nav" aria-label="Patient navigation">
+        <div class="container nav-inner">
+          <a class="nav-link <%= nav === 'dashboard' ? 'active' : '' %>" href="/patient">Dashboard</a>
+          <a class="nav-link <%= nav === 'profile' ? 'active' : '' %>" href="/patient/profile">Profile</a>
+          <a class="nav-link <%= nav === 'records' ? 'active' : '' %>" href="/patient/records">Timeline</a>
+          <a class="nav-link <%= nav === 'symptoms' ? 'active' : '' %>" href="/patient/symptoms">Symptoms</a>
+          <a class="nav-link <%= nav === 'followups' ? 'active' : '' %>" href="/patient/followups">Follow-ups</a>
+          <a class="nav-link <%= nav === 'doctors' ? 'active' : '' %>" href="/patient/doctors">My Doctors</a>
+        </div>
+      </nav>
+    <% } %>
+  </header>
+
+  <main class="container main-content">

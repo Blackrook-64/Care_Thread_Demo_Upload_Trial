@@ -1,0 +1,90 @@
+<%- include('../partials/header') %>
+
+<section class="page-intro">
+  <h1>Treatment Timeline</h1>
+  <p class="muted">All records, newest first. Records are permanent and never edited or deleted.</p>
+</section>
+
+<%
+  const sections = [
+    {
+      heading: 'Ongoing Treatments',
+      subtitle: 'Records from doctors who currently have active access to your profile.',
+      statusLabel: 'active',
+      cardClass: '',
+      emptyText: 'No records from currently active doctors.',
+      items: ongoingRecords
+    },
+    {
+      heading: 'Past Treatments',
+      subtitle: 'Records from doctors whose access has ended. History is preserved.',
+      statusLabel: 'past',
+      cardClass: 'record-card-past',
+      emptyText: 'No past treatment records yet.',
+      items: pastRecords
+    }
+  ];
+%>
+
+<% sections.forEach((section, index) => { %>
+  <section class="<%= index > 0 ? 'section-block' : '' %>">
+    <div class="section-heading">
+      <h2><%= section.heading %> (<%= section.items.length %>)</h2>
+    </div>
+    <p class="muted small"><%= section.subtitle %></p>
+
+    <% if (section.items.length === 0) { %>
+      <p class="empty-state"><%= section.emptyText %></p>
+    <% } else { %>
+      <div class="record-list">
+        <% section.items.forEach((rec) => { %>
+          <article class="record-card <%= section.cardClass %>">
+            <div class="record-header">
+              <div>
+                <h3><%= rec.subject %></h3>
+                <div class="record-meta">
+                  <strong><%= rec.date %></strong>
+                  <span>·</span>
+                  <span><%= rec.doctor_name %><% if (rec.doctor_speciality) { %> (<%= rec.doctor_speciality %>)<% } %></span>
+                </div>
+              </div>
+              <div class="record-meta">
+                <span class="badge badge-type"><%= rec.type %></span>
+                <span class="badge badge-<%= section.statusLabel %>"><%= section.statusLabel %></span>
+              </div>
+            </div>
+
+            <div class="record-fields">
+              <% if (rec.diagnosis) { %>
+                <div>
+                  <span class="record-field-label">Diagnosis:</span>
+                  <span class="pre-wrap"><%= rec.diagnosis %></span>
+                </div>
+              <% } %>
+              <% if (rec.observation) { %>
+                <div>
+                  <span class="record-field-label">Observation:</span>
+                  <span class="pre-wrap"><%= rec.observation %></span>
+                </div>
+              <% } %>
+              <% if (rec.medicines) { %>
+                <div>
+                  <span class="record-field-label">Medicines:</span>
+                  <span class="pre-wrap"><%= rec.medicines %></span>
+                </div>
+              <% } %>
+            </div>
+
+            <% if (rec.caution) { %>
+              <div class="record-caution">
+                <strong>Caution:</strong> <%= rec.caution %>
+              </div>
+            <% } %>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+<% }) %>
+
+<%- include('../partials/footer') %>

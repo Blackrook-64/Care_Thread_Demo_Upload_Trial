@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+
+<section class="card error-card">
+  <h1><%= status %> — <%= title %></h1>
+  <p><%= message %></p>
+  <p class="actions">
+    <% if (currentUser) { %>
+      <a class="btn btn-primary" href="<%= currentUser.role === 'patient' ? '/patient' : '/doctor' %>">Back to dashboard</a>
+    <% } else { %>
+      <a class="btn btn-primary" href="/login">Go to login</a>
+    <% } %>
+  </p>
+</section>
+
+<%- include('partials/footer') %>

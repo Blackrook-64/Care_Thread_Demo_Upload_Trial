@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+
+<section class="page-intro">
+  <h1>Patient Dashboard</h1>
+  <p>Welcome, <strong><%= currentUser.name %></strong><% if (age !== null) { %> · Age <%= age %><% } %><% if (profile.blood_group) { %> · Blood group <%= profile.blood_group %><% } %></p>
+</section>
+
+<% if (profile.allergies && profile.allergies.toLowerCase() !== 'none known') { %>
+  <div class="alert alert-danger" role="alert">
+    <strong>Allergy alert:</strong> <%= profile.allergies %>
+  </div>
+<% } %>
+
+<% if (overdueCount > 0) { %>
+  <div class="alert alert-warning" role="alert">
+    <strong><%= overdueCount %> overdue follow-up<%= overdueCount === 1 ? '' : 's' %>:</strong>
+    <%= overdueFollowups.map((f) => f.title).join(', ') %> —
+    <a href="/patient/followups">View follow-ups</a>
+  </div>
+<% } %>
+
+<div class="summary-grid">
+  <a class="summary-card" href="/patient/profile">
+    <div class="summary-label">Medical Profile</div>
+    <div class="summary-value"><%= age !== null ? age + ' yrs' : '—' %></div>
+    <div class="summary-link">View &amp; edit profile</div>
+  </a>
+
+  <a class="summary-card" href="/patient/records">
+    <div class="summary-label">Treatment Timeline</div>
+    <div class="summary-value"><%= ongoingCount %> <span class="muted small">ongoing</span></div>
+    <div class="summary-link"><%= pastCount %> past · View timeline</div>
+  </a>
+
+  <a class="summary-card" href="/patient/symptoms">
+    <div class="summary-label">Logged Symptoms</div>
+    <div class="summary-value"><%= symptomCount %></div>
+    <div class="summary-link">Record a symptom today</div>
+  </a>
+
+  <a class="summary-card" href="/patient/followups">
+    <div class="summary-label">Pending Follow-ups</div>
+    <div class="summary-value"><%= followupCount %></div>
+    <div class="summary-link"><%= overdueCount > 0 ? overdueCount + ' overdue' : 'All on track' %></div>
+  </a>
+</div>
+
+<section class="card section-block">
+  <div class="section-heading">
+    <h2>Quick Profile Summary</h2>
+    <a class="btn btn-secondary btn-sm" href="/patient/profile">Edit profile</a>
+  </div>
+
+  <dl class="detail-grid">
+    <div class="detail-item">
+      <dt>Conditions</dt>
+      <dd><%= profile.conditions || 'Not listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Deficiencies</dt>
+      <dd><%= profile.deficiencies || 'Not listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Precautions</dt>
+      <dd><%= profile.precautions || 'Not listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Active Doctors</dt>
+      <dd><a href="/patient/doctors"><%= activeDoctorCount %> (manage)</a></dd>
+    </div>
+  </dl>
+</section>
+
+<%- include('../partials/footer') %>

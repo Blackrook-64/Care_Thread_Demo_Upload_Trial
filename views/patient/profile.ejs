@@ -1,0 +1,92 @@
+<%- include('../partials/header') %>
+
+<section class="page-intro">
+  <h1>Medical Profile</h1>
+  <p class="muted">Keep your shared health summary accurate for all active doctors.</p>
+</section>
+
+<% if (saved) { %>
+  <div class="alert alert-success" role="status">Medical profile saved.</div>
+<% } %>
+
+<% if (error) { %>
+  <div class="alert alert-danger" role="alert"><%= error %></div>
+<% } %>
+
+<section class="card">
+  <h2>Current Summary</h2>
+  <dl class="detail-grid">
+    <div class="detail-item">
+      <dt>Date of Birth</dt>
+      <dd><%= profile.dob || 'Not set' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Age</dt>
+      <dd><%= age !== null ? age + ' years' : '—' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Blood Group</dt>
+      <dd><%= profile.blood_group || 'Not set' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Allergies</dt>
+      <dd><%= profile.allergies || 'None listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Conditions</dt>
+      <dd><%= profile.conditions || 'None listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Deficiencies</dt>
+      <dd><%= profile.deficiencies || 'None listed' %></dd>
+    </div>
+    <div class="detail-item">
+      <dt>Precautions</dt>
+      <dd><%= profile.precautions || 'None listed' %></dd>
+    </div>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Edit Medical Profile</h2>
+  <form method="POST" action="/patient/profile">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="dob">Date of Birth</label>
+        <input id="dob" name="dob" type="date" value="<%= profile.dob || '' %>">
+      </div>
+
+      <div class="form-group">
+        <label for="blood_group">Blood Group</label>
+        <input id="blood_group" name="blood_group" type="text" placeholder="e.g. O+" value="<%= profile.blood_group || '' %>">
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="conditions">Conditions</label>
+        <textarea id="conditions" name="conditions" placeholder="e.g. Type 2 Diabetes, Coronary Artery Disease"><%= profile.conditions || '' %></textarea>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="allergies">Allergies</label>
+        <textarea id="allergies" name="allergies" placeholder="e.g. Penicillin (rash and swelling)"><%= profile.allergies || '' %></textarea>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="deficiencies">Deficiencies</label>
+        <textarea id="deficiencies" name="deficiencies" placeholder="e.g. Vitamin D, Vitamin B12"><%= profile.deficiencies || '' %></textarea>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="precautions">Precautions</label>
+        <textarea id="precautions" name="precautions" placeholder="e.g. Avoid NSAIDs; monitor fasting glucose"><%= profile.precautions || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Save profile</button>
+      <a href="/patient" class="btn btn-secondary">Back to dashboard</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

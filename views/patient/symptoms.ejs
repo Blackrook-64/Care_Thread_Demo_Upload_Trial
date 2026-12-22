@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+
+<section class="page-intro">
+  <h1>Symptoms</h1>
+  <p class="muted">Log how you are feeling so all your active doctors see the same symptom history.</p>
+</section>
+
+<% if (saved) { %>
+  <div class="alert alert-success" role="status">Symptom recorded.</div>
+<% } %>
+
+<% if (error) { %>
+  <div class="alert alert-danger" role="alert"><%= error %></div>
+<% } %>
+
+<section class="card">
+  <h2>Record a Symptom Today</h2>
+  <form method="POST" action="/patient/symptoms">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" value="<%= form.date %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="severity">Severity</label>
+        <select id="severity" name="severity" required>
+          <% severities.forEach((level) => { %>
+            <option value="<%= level %>" <%= form.severity === level ? 'selected' : '' %>><%= level %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="form-group form-group-full">
+        <label for="description">Symptom Description</label>
+        <textarea id="description" name="description" required placeholder="Describe what you noticed, when it started, and what helped or worsened it."><%= form.description %></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Record symptom</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Symptom History (<%= symptoms.length %>)</h2>
+
+  <% if (symptoms.length === 0) { %>
+    <p class="empty-state">No symptoms recorded yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Severity</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% symptoms.forEach((symptom) => { %>
+            <tr>
+              <td style="white-space: nowrap;"><%= symptom.date %></td>
+              <td>
+                <% const sevClass = (symptom.severity || 'mild').toLowerCase(); %>
+                <span class="badge badge-<%= sevClass %>"><%= symptom.severity || 'Mild' %></span>
+              </td>
+              <td class="pre-wrap"><%= symptom.description %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,185 @@
+<%- include('../partials/header') %>
+
+<div class="safety-banner" role="alert">
+  <div class="safety-banner-row">
+    <strong>ALLERGIES:</strong>
+    <span><%= patient.allergies || 'None listed — verify with patient' %></span>
+  </div>
+  <div class="safety-banner-row">
+    <strong>PRECAUTIONS:</strong>
+    <span><%= patient.precautions || 'None listed' %></span>
+  </div>
+</div>
+
+<section class="page-intro">
+  <div class="section-heading">
+    <div>
+      <h1>Doctor Discussion — <%= patient.name %></h1>
+      <p class="muted" style="margin-bottom: 0;">
+        Active care team only:
+        <%= activeTeam.map((d) => d.speciality ? `${d.name} (${d.speciality})` : d.name).join(', ') %>
+      </p>
+    </div>
+    <div class="actions" style="margin-top: 0;">
+      <a class="btn btn-secondary" href="/doctor/patients/<%= patient.id %>">Back to record</a>
+      <a class="btn btn-secondary" href="/doctor">All patients</a>
+    </div>
+  </div>
+</section>
+
+<% if (error) { %>
+  <div class="alert alert-danger" role="alert"><%= error %></div>
+<% } %>
+
+<section class="card">
+  <h2>Messages</h2>
+  <div
+    id="chat-thread"
+    class="chat-thread"
+    data-messages-url="/doctor/patients/<%= patient.id %>/chat/messages"
+    data-current-user-id="<%= currentUser.id %>"
+    data-last-id="<%= lastId %>"
+  >
+    <% if (messages.length === 0) { %>
+      <p class="empty-state" id="chat-empty">No messages yet. Start the discussion below.</p>
+    <% } else { %>
+      <% messages.forEach((msg) => { %>
+        <article class="chat-message <%= msg.sender_id === currentUser.id ? 'chat-message-mine' : '' %>" data-message-id="<%= msg.id %>">
+          <div class="chat-header">
+            <span class="chat-sender">
+              <strong><%= msg.sender_name %></strong>
+              <% if (msg.sender_speciality) { %>
+                <span class="badge badge-doctor"><%= msg.sender_speciality %></span>
+              <% } %>
+            </span>
+            <time class="muted small"><%= msg.created_at %></time>
+          </div>
+          <p class="chat-body"><%= msg.body %></p>
+        </article>
+      <% }) %>
+    <% } %>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Post a Message</h2>
+  <form method="POST" action="/doctor/patients/<%= patient.id %>/chat">
+    <div class="form-group">
+      <label for="body">Message to active doctors</label>
+      <textarea
+        id="body"
+        name="body"
+        required
+        maxlength="2000"
+        placeholder="Share updates, medication interactions, or questions for the other doctors..."
+      ></textarea>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Send message</button>
+    </div>
+    <p id="chat-status" class="muted small chat-status" aria-live="polite">
+      Checking for new messages every 5 seconds without clearing what you type.
+    </p>
+  </form>
+</section>
+
+<script>
+  (function () {
+    const thread = document.getElementById('chat-thread');
+    const statusEl = document.getElementById('chat-status');
+    if (!thread) return;
+
+    const messagesUrl = thread.getAttribute('data-messages-url');
+    const currentUserId = Number(thread.getAttribute('data-current-user-id'));
+    let lastId = Number(thread.getAttribute('data-last-id')) || 0;
+    let inFlight = false;
+    let timerId = null;
+
+    function buildMessageElement(msg) {
+      const article = document.createElement('article');
+      article.className = 'chat-message' + (Number(msg.sender_id) === currentUserId ? ' chat-message-mine' : '');
+      article.setAttribute('data-message-id', String(msg.id));
+
+      const header = document.createElement('div');
+      header.className = 'chat-header';
+
+      const senderSpan = document.createElement('span');
+      senderSpan.className = 'chat-sender';
+
+      const nameEl = document.createElement('strong');
+      nameEl.textContent = msg.sender_name || 'Doctor';
+      senderSpan.appendChild(nameEl);
+
+      if (msg.sender_speciality) {
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-doctor';
+        badge.textContent = msg.sender_speciality;
+        senderSpan.appendChild(badge);
+      }
+
+      const timeEl = document.createElement('time');
+      timeEl.className = 'muted small';
+      timeEl.textContent = msg.created_at || '';
+
+      header.appendChild(senderSpan);
+      header.appendChild(timeEl);
+
+      const bodyEl = document.createElement('p');
+      bodyEl.className = 'chat-body';
+      bodyEl.textContent = msg.body || '';
+
+      article.appendChild(header);
+      article.appendChild(bodyEl);
+      return article;
+    }
+
+    async function pollMessages() {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const res = await fetch(messagesUrl + '?afterId=' + encodeURIComponent(lastId), {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store'
+        });
+
+        if (res.status === 401 || res.status === 403) {
+          clearInterval(timerId);
+          if (statusEl) {
+            statusEl.textContent = 'Access to this patient has ended. Live updates stopped.';
+          }
+          return;
+        }
+
+        if (!res.ok) {
+          return;
+        }
+
+        const data = await res.json();
+        if (Array.isArray(data.messages) && data.messages.length > 0) {
+          const emptyEl = document.getElementById('chat-empty');
+          if (emptyEl) {
+            emptyEl.remove();
+          }
+
+          data.messages.forEach((msg) => {
+            if (!thread.querySelector('[data-message-id="' + msg.id + '"]')) {
+              thread.appendChild(buildMessageElement(msg));
+            }
+            if (Number(msg.id) > lastId) {
+              lastId = Number(msg.id);
+            }
+          });
+          thread.setAttribute('data-last-id', String(lastId));
+        }
+      } catch (err) {
+        // Keep silent on transient network blips; next 5s poll will retry.
+      } finally {
+        inFlight = false;
+      }
+    }
+
+    timerId = setInterval(pollMessages, 5000);
+  })();
+</script>
+
+<%- include('../partials/footer') %>
