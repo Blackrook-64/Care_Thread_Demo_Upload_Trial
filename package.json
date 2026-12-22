@@ -16,5 +16,8 @@
   },
   "allowScripts": {
     "better-sqlite3@11.10.0": true
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
