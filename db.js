@@ -1,7 +1,9 @@
 const path = require('path');
 const Database = require('better-sqlite3');
 
-const dbPath = path.join(__dirname, 'demo.db');
+const dbPath = process.env.VERCEL
+  ? '/tmp/demo.db'
+  : path.join(__dirname, 'demo.db');
 const db = new Database(dbPath);
 
 db.pragma('foreign_keys = ON');
